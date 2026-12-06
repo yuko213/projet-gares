@@ -1,57 +1,29 @@
-"""Conventions de l'interface : glossaire, noms, formats des nombres."""
+"""Conventions de l'interface : noms, types de zones, formats des nombres."""
 from __future__ import annotations
 
 from . import config
 
-# --- noms des gares : court (cartes, menus, fil d'Ariane) et long (titres, infobulles) ---------------
+# noms des gares : court (cartes, menus, fil d'Ariane) et long (titres, infobulles)
 NOMS_COURTS = {"GARE_NORD": "Nord", "GARE_EST": "Est", "GARE_ST_LAZARE": "Saint-Lazare", "GARE_LYON": "Lyon",
                "GARE_MONTPARNASSE": "Montparnasse"}
 NOMS_LONGS = {"GARE_NORD": "Gare du Nord", "GARE_EST": "Gare de l'Est", "GARE_ST_LAZARE": "Gare Saint-Lazare",
               "GARE_LYON": "Gare de Lyon", "GARE_MONTPARNASSE": "Gare Montparnasse"}
 
-# --- types de zones (nœuds du plan) et de sources, tels qu'affichés --------------------------------------
+# types de zones (nœuds du plan) et de sources, tels qu'affichés
 ZONES = {"quai": "quai", "carrefour": "hall", "magasin": "commerce", "sanitaire": "sanitaires", "sortie": "sortie"}
 SOURCES = {"parking": "Parking", "quartier": "Quartier (à pied)", "gare_RER": "Métro / RER",
            "gare_routiere": "Bus / taxis"}
 STATUTS = {"libre": "libre", "enfumé": "zone enfumée", "bloqué": "zone bloquée"}
 
-# --- glossaire : (terme retenu, définition, mots à ne plus employer) ---------------------------------------
-GLOSSAIRE = [
-    ("voyageurs", "les personnes simulées (dans une gare ou entre les gares)", ["personnes", "gens", "usagers", "pers"]),
-    ("occupation", "part de la capacité d'une zone utilisée à un instant, en %", ["taux", "τ", "densité", "charge"]),
-    ("capacité", "nombre maximal de voyageurs dans une zone, ou par minute dans un couloir", ["cap", "c_max"]),
-    ("zone", "un lieu du plan : quai, hall, commerce, sanitaires, sortie", ["nœud", "sommet"]),
-    ("couloir", "le passage entre deux zones (escalier, escalator, rampe, ascenseur compris)", ["arête", "lien"]),
-    ("quai", "là où l'on monte dans le train", ["voie (pour le quai)"]),
-    ("hall", "grande zone de circulation", ["carrefour", "salle"]),
-    ("commerce", "boutique, restauration, presse", ["magasin", "boutique"]),
-    ("sortie", "accès vers l'extérieur de la gare (rue, parking, bus, métro / RER)", ["issue"]),
-    ("itinéraire", "le chemin calculé d'un départ à une arrivée", ["chemin", "trajet", "parcours"]),
-    ("étape", "une partie de l'itinéraire faite avec un seul moyen (à pied, une ligne)", ["tronçon", "segment"]),
-    ("liaison", "une ligne qui relie deux gares sans correspondance (métro, RER, bus, à pied)", ["connexion", "arête"]),
-    ("accessible", "praticable en fauteuil roulant (PMR : personne à mobilité réduite)", ["adapté"]),
-    ("feu", "le départ de l'incendie", ["foyer", "source"]),
-    ("fumée", "ce qui se propage depuis le feu", ["niveau de fumée f"]),
-    ("zone enfumée", "fumée présente : on peut encore passer, mais plus lentement", ["θ1"]),
-    ("zone bloquée", "trop de fumée : on ne peut plus passer", ["θ2", "infranchissable"]),
-    ("détecteur", "détecteur de fumée d'une zone", ["capteur"]),
-    ("alarme", "le moment où l'évacuation commence", ["déclenchement"]),
-    ("évacués", "voyageurs sortis de la gare après l'alarme", ["sortis"]),
-    ("bloqués", "voyageurs qui ne peuvent plus atteindre aucune sortie", ["piégés"]),
-]
-MOTS_INTERDITS = sorted({m for _, _, mots in GLOSSAIRE for m in mots if len(m) > 2 and " " not in m
-                         and m not in ("taux", "source", "chemin", "sortis", "lien", "salle", "cap")})
-
-
-# --- formats ---------------------------------------------------------------------------------------------------
+# formats
 def nombre(x: float, decimales: int = 0) -> str:
-    """4257.3 -> « 4 257 » ; (1.5, 1) -> « 1,5 ». Espace entre milliers, virgule décimale."""
+    #4257.3 -> « 4 257 » ; (1.5, 1) -> « 1,5 ». Espace entre milliers, virgule décimale
     s = f"{x:,.{decimales}f}"
     return s.replace(",", " ").replace(".", ",")
 
 
 def pourcent(fraction: float, strict: bool = False) -> str:
-    """0.853 -> « 85 % » (entier, espace avant %)."""
+    #0.853 -> « 85 % » (entier, espace avant %)
     p = round(100 * fraction)
     if strict and 0 < fraction < 1:
         p = min(99, max(1, p))
@@ -59,7 +31,7 @@ def pourcent(fraction: float, strict: bool = False) -> str:
 
 
 def duree(minutes: float) -> str:
-    """6.33 -> « 6 min 20 » ; 7.7 -> « 7 min 40 » ; 0.5 -> « 30 s » ; 65 -> « 1 h 05 ». Arrondie aux 10 s."""
+    #6.33 -> « 6 min 20 » ; 7.7 -> « 7 min 40 » ; 0.5 -> « 30 s » ; 65 -> « 1 h 05 ». Arrondie aux 10 s
     s = round(minutes * 6) * 10
     if s < 60:
         return f"{s} s"
@@ -71,47 +43,47 @@ def duree(minutes: float) -> str:
 
 
 def duree_trajet(minutes: float) -> str:
-    """Durée d'un itinéraire : à la minute près au-delà de 10 min (« 42 min »), sinon en min et s (« 3 min 40 »)."""
+    #Durée d'un itinéraire : à la minute près au-delà de 10 min (« 42 min »), sinon en min et s (« 3 min 40 »)
     return duree(round(minutes)) if minutes >= 10 else duree(minutes)
 
 
 def distance(km: float) -> str:
-    """0.65 -> « 650 m » (arrondi à 10 m) ; 5.83 -> « 5,8 km »."""
+    #0.65 -> « 650 m » (arrondi à 10 m) ; 5.83 -> « 5,8 km »
     if km < 1:
         return f"{round(km * 100) * 10} m"
     return f"{nombre(km, 1)} km"
 
 
 def heure(h: float) -> str:
-    """8 -> « 8 h » ; 18.5 -> « 18 h 30 »."""
+    #8 -> « 8 h » ; 18.5 -> « 18 h 30 »
     m = round((h % 1) * 60)
     return f"{int(h)} h" if m == 0 else f"{int(h)} h {m:02d}"
 
 
 def voyageurs(n: float) -> str:
-    """Accord : 1 -> « voyageur », 0 ou 2+ -> « voyageurs »."""
+    #Accord : 1 -> « voyageur », 0 ou 2+ -> « voyageurs »
     return "voyageur" if round(n) == 1 else "voyageurs"
 
 
 def debit(par_minute: float) -> str:
-    """12.4 -> « 12 voyageurs/min »."""
+    #12.4 -> « 12 voyageurs/min »
     return f"{nombre(par_minute)} voyageurs/min"
 
 
 def facteur(x: float) -> str:
-    """1.0 -> « × 1,0 »."""
+    #1.0 -> « × 1,0 »
     return f"× {nombre(x, 1)}"
 
 
 def seuils_occupation() -> list[tuple[float, str]]:
-    """Les 3 classes d'occupation (valeur représentative, libellé) d'après config : une seule source."""
+    #Les 3 classes d'occupation (valeur représentative, libellé) d'après config
     o, r = config.SEUIL_ORANGE, config.SEUIL_ROUGE
     return [(o / 2, f"moins de {pourcent(o)}"), ((o + r) / 2, f"{round(100 * o)} à {pourcent(r)}"),
             ((1 + r) / 2, f"{pourcent(r)} et plus")]
 
 
 def phrase_bilan(sim) -> str:
-    """Bilan d'évacuation en une phrase."""
+    #Bilan d'évacuation en une phrase
     c_ = sim.compteurs
     presents = c_.presents_alarme or (c_.evacues + sim.total())
     bloques = {v: sim.bloques.get(v, 0.0) + sim.pieges_couloir.get(v, 0.0)
@@ -135,7 +107,7 @@ def phrase_bilan(sim) -> str:
 
 
 def arrondir_plus_fort_reste(valeurs: dict, total: int | None = None) -> dict:
-    """Entiers dont la somme vaut exactement `total`."""
+    #Entiers dont la somme vaut exactement `total`
     if total is None:
         total = round(sum(valeurs.values()))
     base = {k: int(v // 1) for k, v in valeurs.items()}
@@ -146,12 +118,12 @@ def arrondir_plus_fort_reste(valeurs: dict, total: int | None = None) -> dict:
 
 
 def numero_quai(voies: list) -> str:
-    """Numéro écrit à la tête d'un quai : « 5–6 », ou « sans n° » si OSM ne donne pas ses voies."""
+    #Numéro écrit à la tête d'un quai : « 5–6 », ou « sans n° » si OSM ne donne pas ses voies.
     return "–".join(voies) if voies else "sans n°"
 
 
 def nom_sortie(nom: str) -> str:
-    """Nom écrit sous le picto de sortie : le lieu seul."""
+    #Nom écrit sous le picto de sortie : le lieu seul
     for prefixe in ("Sorties ", "Sortie "):
         if nom.startswith(prefixe):
             reste = nom[len(prefixe):]
@@ -165,5 +137,5 @@ def nom_gare(gid: str, long: bool = False) -> str:
 
 
 def nom_source(type_source: str, gid: str) -> str:
-    """« Parking · Nord »."""
+    #« Parking · Nord »
     return f"{SOURCES.get(type_source, type_source)} · {nom_gare(gid)}"
